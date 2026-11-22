@@ -1,2 +1,6 @@
-# cmpe351-project03-quiz
-PostgreSQL database project: Quiz &amp; Exam Platform.
+
+Scenario: S2 — Quiz & Exam Platform
+
+# Project 03
+
+PostgreSQL database project implementing a Quiz & Exam Platform.
