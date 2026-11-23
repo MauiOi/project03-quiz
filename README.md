@@ -1,5 +1,4 @@
-
-Scenario: S2 — Quiz & Exam Platform
+﻿Scenario: S2 — Quiz & Exam Platform
 
 # Project 03
 
