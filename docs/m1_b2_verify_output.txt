@@ -1,0 +1,57 @@
+﻿psql.exe : psql:docs/m1_b2_verify.sql:4: NOTICE:  drop cascades to 11 other objects
+At line:2 char:1
++ & $psql -h localhost -p 5433 -U postgres -d quiz_platform -f docs/m1_ ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (psql:docs/m1_b2...1 other objects:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+DETAIL:  drop cascades to table b2_check.legacy_flat
+drop cascades to table b2_check.course
+drop cascades to table b2_check.exam
+drop cascades to table b2_check.student
+drop cascades to table b2_check.student_email
+drop cascades to table b2_check.room
+drop cascades to table b2_check.question
+drop cascades to table b2_check.exam_question
+drop cascades to table b2_check.exam_student
+drop cascades to table b2_check.exam_result
+drop cascades to view b2_check.reconstructed
+DROP SCHEMA
+CREATE SCHEMA
+SET
+CREATE TABLE
+INSERT 0 8
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+INSERT 0 1
+INSERT 0 2
+INSERT 0 2
+INSERT 0 3
+INSERT 0 2
+INSERT 0 2
+INSERT 0 3
+INSERT 0 3
+INSERT 0 5
+CREATE VIEW
+        direction         | extra_rows 
+--------------------------+------------
+ flat minus reconstructed |          0
+(1 row)
+
+        direction         | extra_rows 
+--------------------------+------------
+ reconstructed minus flat |          0
+(1 row)
+
+ flat_rows | reconstructed_rows 
+-----------+--------------------
+         8 |                  8
+(1 row)
+
