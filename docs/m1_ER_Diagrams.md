@@ -1,8 +1,8 @@
 # M1 ER Diagram (v1): S2 Quiz & Exam Platform
 
-The diagram below is drawn with Mermaid, which GitHub shows as a picture when you open this file.
 
 **How to read it**
+
 
 - A **solid line** means an identifying relationship: the weak entity cannot exist or be identified without its owner. A **dashed line** is a normal relationship.
 - The symbol next to an entity says how many of **that** entity connect to **one** of the other entity.
@@ -246,6 +246,7 @@ erDiagram
 ```
 
 ## 2. Entities (24, plus 4 question subtypes)
+
 
 Every entity's attributes and keys are in the diagram. This table shows what kind of entity each one is.
 
