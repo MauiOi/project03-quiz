@@ -325,7 +325,7 @@ Notes on a few rows:
 - **#28:** an appeal that is not decided yet has no deciding instructor.
 - **#29:** for each question, exactly one of the four subtype rows exists (disjoint and total).
 
-## 4. What the instructor checks for
+## 4. Requirements
 
 | Requirement | Where it is in this ER |
 |---|---|
