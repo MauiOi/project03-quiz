@@ -121,3 +121,12 @@ FROM (SELECT * FROM reconstructed EXCEPT ALL SELECT * FROM legacy_flat) d;
 -- Row counts for reference (both should be 8)
 SELECT (SELECT count(*) FROM legacy_flat)    AS flat_rows,
        (SELECT count(*) FROM reconstructed)  AS reconstructed_rows;
+
+
+DO $$
+BEGIN
+    IF EXISTS (SELECT * FROM legacy_flat EXCEPT ALL SELECT * FROM reconstructed)
+       OR EXISTS (SELECT * FROM reconstructed EXCEPT ALL SELECT * FROM legacy_flat) THEN
+        RAISE EXCEPTION 'B2 verification failed: flat and reconstructed rows differ';
+    END IF;
+END $$;
