@@ -14,8 +14,7 @@
 
 ## 1. Diagram
 
-```mermaid
-erDiagram
+``erDiagram
     CAMPUS ||..o{ ROOM : "has"
     DEPARTMENT ||..o{ INSTRUCTOR : "employs"
     INSTRUCTOR |o..o{ INSTRUCTOR : "coordinates"
@@ -75,6 +74,7 @@ erDiagram
         string email UK
         int department_id FK
         int coordinator_id FK "recursive"
+        boolean is_active
     }
     STUDENT {
         int student_id PK
@@ -155,6 +155,7 @@ erDiagram
         int prepared_by FK
         int duration_minutes
         numeric total_points
+        timestamp created_at
     }
     EXAM_QUESTION {
         int exam_id PK, FK
@@ -183,6 +184,7 @@ erDiagram
         int registration_id PK
         int student_id FK
         int session_id FK
+        int exam_id FK "same exam as the session"
         string status
         timestamp registered_at
         numeric fee_amount
@@ -199,15 +201,17 @@ erDiagram
     ATTEMPT {
         int attempt_id PK
         int registration_id FK, UK
+        int exam_id FK "same exam as the registration"
         timestamp started_at
         timestamp submitted_at
     }
     ANSWER {
         int attempt_id PK, FK
         int position PK, FK
+        int exam_id FK "same exam as the attempt"
         string response_text
-        numeric awarded_points
-        boolean is_marked
+        numeric awarded_points "empty until marked"
+        timestamp answered_at
     }
     MARKING_PASS {
         int attempt_id PK, FK
@@ -360,7 +364,7 @@ These are my own decisions, not from the instructor (the requirements document h
 - **E5:** An appeal is made against an attempt. The student is found through attempt, then registration.
 - **E6:** `AUDIT_LOG` stands alone. It stores the table name and row key as text, with no foreign keys, so history survives when rows are deleted. `changed_by` is the database user.
 - **E7:** The B3 relation `grader_assignment` is a normalization exercise only, so it is not part of this ER. I can add it if the catalog requires it.
-- **E8:** To enforce BR2 (one active registration per exam), the M2 `registration` table may also store `exam_id`. If I add it, I will update this diagram.
+- **E8:** exam_id is now stored on registration, attempt and answer.
 
 ## 7. How this maps to M2
 
