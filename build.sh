@@ -16,6 +16,10 @@ PSQL="${PSQL:-psql}"
 FILES=(
   sql/00_reset.sql
   sql/01_schema.sql
+  sql/04_views.sql
+  sql/06_seed.sql
+  sql/08_seed_checks.sql
+  sql/09_view_demo.sql
 )
 
 for f in "${FILES[@]}"; do
