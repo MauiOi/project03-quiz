@@ -52,7 +52,6 @@ sql/10_queries.sql	The 20 required queries, in the catalog's order
 build.sh	Runs the files above in order
 Assumptions
 
-The original catalog wording was not available for some points, so these are my own decisions (each is also written in the SQL comments):
 
 "Today" for the sample data is 2026-12-10 (exam.snapshot_date()), so "upcoming" results never change with the real date.
 A student counts as registered for a session unless the registration is CANCELLED.
