@@ -35,6 +35,56 @@ $env:PGPASSWORD = "your password"
 & "C:\Program Files\Git\bin\bash.exe" ./build.sh
 A good build prints one ==> line per SQL file, a table of checks that all say PASS, and Build finished. The build stops at the first SQL error (psql -v ON_ERROR_STOP=1) and takes about a second.
 Run the 20 queries:
+
+Quick check from an empty database (commands and expected output)
+
+Run these from the project root. This is the whole sequence, from nothing to a verified database (change the port, user and password for your server):
+
+bash
+# 1. start from an empty database
+psql -h localhost -p 5433 -U postgres -d postgres -c "DROP DATABASE IF EXISTS quiz_platform WITH (FORCE);"
+psql -h localhost -p 5433 -U postgres -d postgres -c "CREATE DATABASE quiz_platform;"
+
+# 2. build everything
+./build.sh
+
+# 3. first verification: count the tables and a few key rows
+psql -h localhost -p 5433 -U postgres -d quiz_platform -c "SELECT (SELECT count(*) FROM information_schema.tables WHERE table_schema = 'exam' AND table_type = 'BASE TABLE') AS tables, (SELECT count(*) FROM exam.student) AS students, (SELECT count(*) FROM exam.question) AS questions, (SELECT count(*) FROM exam.registration) AS registrations, (SELECT count(*) FROM exam.attempt) AS attempts;"
+
+Expected output of ./build.sh (the checks table has 42 rows and the view demo 5 rows; every row says PASS):
+
+==> sql/00_reset.sql
+==> sql/01_schema.sql
+==> sql/04_views.sql
+==> sql/06_seed.sql
+==> sql/08_seed_checks.sql
+ n  |    area     |                check_name                | actual |   expected   | result
+----+-------------+------------------------------------------+--------+--------------+--------
+  1 | volume      | campuses                                 |      3 | at least 3   | PASS
+  ...
+ 42 | consistency | appeal decided before it was submitted   |      0 | 0            | PASS
+(42 rows)
+
+==> sql/09_view_demo.sql
+ n |                              step                              | result
+---+----------------------------------------------------------------+--------
+ 1 | update through the view, row stays upcoming: allowed           | PASS
+ 2 | update moving the session into the past: rejected              | PASS
+ 3 | update setting status FINALIZED: rejected                      | PASS
+ 4 | insert of a past, finalized session through the view: rejected | PASS
+ 5 | session data unchanged after the demo                          | PASS
+(5 rows)
+
+Build finished.
+
+Expected output of the verification query:
+
+ tables | students | questions | registrations | attempts
+--------+----------+-----------+---------------+----------
+     24 |      200 |       250 |           853 |      633
+(1 row)
+
+If any row says FAIL, or psql prints an ERROR, the build stops at that file and ./build.sh exits with a non-zero code.
 bash
 psql -h localhost -p 5433 -U postgres -d quiz_platform -f sql/10_queries.sql
 
