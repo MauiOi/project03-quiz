@@ -381,7 +381,8 @@ SELECT attempt_id, exam_id, position,
             ELSE 'Essay answer of attempt ' || attempt_id || ' to question ' || q END,
        awarded,
        submitted_at - interval '5 minutes'
-FROM ans_final;
+FROM ans_final
+ORDER BY attempt_id, position;
 
 -- Open-ended answers are marked by instructors of the exam's department.
 -- About a third get a second marking pass; the passes add up to the awarded points (BR8).
@@ -408,6 +409,11 @@ FROM (
     WHERE af.qtype = 'OPEN_ENDED'
 ) f
 WHERE f.two_passes;
+
+-- The grade of every graded attempt is stored once, from its marked answers.
+UPDATE attempt a SET final_score = s.total
+FROM (SELECT attempt_id, sum(awarded_points) AS total FROM answer GROUP BY attempt_id) s
+WHERE s.attempt_id = a.attempt_id;
 
 -- ---------------------------------------------------------------------------
 -- Payments: most registrations are paid on time, some late, some in two parts, some not yet.

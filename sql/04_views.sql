@@ -91,9 +91,10 @@ JOIN exam e     ON e.exam_id = r.exam_id
 LEFT JOIN (SELECT registration_id, sum(amount) AS paid FROM payment GROUP BY registration_id) p
        ON p.registration_id = r.registration_id;
 
--- The exam paper: questions and options. The answer key is only filled in once the exam is closed
--- (it has sessions and all of them are FINALIZED); before that the column is NULL.
--- Who may read the answer_key TABLE itself (BR12) is handled later by permissions.
+-- The exam paper: questions and options. The answer key column is filled in only when BOTH hold:
+--   (1) the exam is closed (it has sessions and all of them are FINALIZED), and
+--   (2) the reader is a lecturer or an administrator (BR12). Everybody else gets NULL.
+-- (The roles are created in 02_roles.sql; the check runs when the view is queried.)
 CREATE VIEW v_exam_paper AS
 SELECT e.exam_id,
        e.exam_code,
@@ -104,7 +105,8 @@ SELECT e.exam_id,
        qv.stem_text,
        o.option_label,
        o.option_text,
-       CASE WHEN c.closed THEN ak.key_value END AS answer_key
+       CASE WHEN c.closed AND (pg_has_role(current_user, 'lecturer', 'USAGE') OR pg_has_role(current_user, 'exam_admin', 'USAGE'))
+            THEN ak.key_value END AS answer_key
 FROM exam e
 JOIN exam_question eq   ON eq.exam_id = e.exam_id
 JOIN question q         ON q.question_id = eq.question_id

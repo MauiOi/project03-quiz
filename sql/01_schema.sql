@@ -305,15 +305,18 @@ CREATE TABLE attempt (
     exam_id         integer     NOT NULL,
     started_at      timestamptz NOT NULL DEFAULT now(),
     submitted_at    timestamptz,
+    final_score     points_t,          -- the grade: NULL until the session is finalized (BR4, BR11)
     CONSTRAINT uq_attempt_registration UNIQUE (registration_id),
     CONSTRAINT uq_attempt_id_exam UNIQUE (attempt_id, exam_id),     -- target for answer's composite FK
     CONSTRAINT ck_attempt_times CHECK (submitted_at IS NULL OR submitted_at >= started_at),
+    CONSTRAINT ck_attempt_graded_after_submit CHECK (final_score IS NULL OR submitted_at IS NOT NULL),
     CONSTRAINT fk_attempt_registration FOREIGN KEY (registration_id, exam_id) REFERENCES registration (registration_id, exam_id)
         ON DELETE RESTRICT ON UPDATE CASCADE
 );
 
 -- Weak entity: identified by its attempt and the exam-question position.
 CREATE TABLE answer (
+    answer_id      bigint GENERATED ALWAYS AS IDENTITY,   -- handle used by mark_answer; the real identity is (attempt_id, position)
     attempt_id     integer  NOT NULL,
     exam_id        integer  NOT NULL,
     position       smallint NOT NULL,
@@ -321,6 +324,7 @@ CREATE TABLE answer (
     awarded_points points_t,          -- NULL means "not marked yet"
     answered_at    timestamptz,
     PRIMARY KEY (attempt_id, position),
+    CONSTRAINT uq_answer_id UNIQUE (answer_id),
     CONSTRAINT fk_answer_attempt FOREIGN KEY (attempt_id, exam_id) REFERENCES attempt (attempt_id, exam_id)
         ON DELETE CASCADE ON UPDATE CASCADE,
     CONSTRAINT fk_answer_exam_question FOREIGN KEY (exam_id, position) REFERENCES exam_question (exam_id, position)

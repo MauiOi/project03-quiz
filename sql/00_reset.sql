@@ -11,6 +11,7 @@ DECLARE
     r text;
 BEGIN
     FOREACH r IN ARRAY ARRAY[
+        'clerk_a', 'clerk_b',
         'exam_admin', 'lecturer', 'registrar_clerk', 'proctor',
         'accountant', 'student_portal', 'auditor'
     ] LOOP
@@ -21,4 +22,3 @@ BEGIN
     END LOOP;
 END
 $$;
--- NOTE: the two demo login users are added to this list when the security file is written.
